@@ -1,4 +1,4 @@
-# services/llm_service.py
+
 import os
 import re
 from groq import Groq
@@ -11,14 +11,22 @@ class DocumentAgent:
 
     def __init__(self):
         api_key = os.environ.get("GROQ_API_KEY")
+
         if not api_key:
-            raise ValueError("GROQ_API_KEY is missing. Please set the environment variable.")
+            raise ValueError(
+                "GROQ_API_KEY is missing. Please set the environment variable."
+            )
 
         self.client = Groq(api_key=api_key)
-        self.model = os.environ.get("GROQ_MODEL") or "qwen/qwen3.6-27b"
+
+        # Use the current supported Groq model.
+        self.model = os.environ.get(
+            "GROQ_MODEL", "qwen/qwen3.8-27b"
+        )
 
     def answer(self, question, context_chunks):
         context = "\n\n".join(context_chunks)
+
         response = self.client.chat.completions.create(
             model=self.model,
             messages=[
@@ -26,9 +34,9 @@ class DocumentAgent:
                     "role": "system",
                     "content": (
                         "You are Mobius, a document question-answering agent. "
-                        "Answer using only the provided document context. If the "
-                        "answer is not present, say that the document does not "
-                        "contain enough information. Do not invent facts."
+                        "Answer using only the provided document context. "
+                        "If the answer is not present, say that the document "
+                        "does not contain enough information. Do not invent facts."
                     ),
                 },
                 {
@@ -40,9 +48,18 @@ class DocumentAgent:
                     ),
                 },
             ],
+            reasoning_format="hidden",
+            reasoning_effort="none",
         )
+
         answer = response.choices[0].message.content or ""
-        return re.sub(r"<think>.*?</think>\s*", "", answer, flags=re.DOTALL).strip()
+
+        return re.sub(
+            r"<think>.*?</think>\s*",
+            "",
+            answer,
+            flags=re.DOTALL
+        ).strip()
 
 
 def generate_answer(question, context_chunks):
