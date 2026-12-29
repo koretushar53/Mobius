@@ -6,6 +6,7 @@ from dotenv import load_dotenv
 
 load_dotenv()
 
+
 class DocumentAgent:
     """Groq agent constrained to answering from retrieved document context."""
 
@@ -19,7 +20,6 @@ class DocumentAgent:
 
         self.client = Groq(api_key=api_key)
 
-        # Use the current supported Groq model.
         self.model = os.environ.get(
             "GROQ_MODEL", "qwen/qwen3.8-27b"
         )
@@ -48,8 +48,6 @@ class DocumentAgent:
                     ),
                 },
             ],
-            reasoning_format="hidden",
-            reasoning_effort="none",
         )
 
         answer = response.choices[0].message.content or ""
